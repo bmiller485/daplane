@@ -1,0 +1,22 @@
+{
+  "name": "daplane",
+  "version": "1.0.0",
+  "description": "Get a notification when a flight is passing overhead, with geofence, schedule and snooze controls.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "DAPLANE_PROVIDER=mock node server/index.js",
+    "test": "node --test",
+    "keys": "node server/vapid-cli.js"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  },
+  "license": "MIT",
+  "private": true
+}
