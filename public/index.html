@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>daplane — flights overhead</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <h1><span aria-hidden="true">✈︎</span> daplane</h1>
+      <button id="master-toggle" class="master-toggle" type="button" role="switch" aria-checked="true">
+        <span class="master-toggle__track"><span class="master-toggle__thumb"></span></span>
+        <span class="master-toggle__label" id="master-toggle-label">Alerts on</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- Status ---------------------------------------------------------- -->
+      <section class="card status" id="status-card" aria-live="polite">
+        <div class="status__headline">
+          <span class="status__dot" id="status-dot"></span>
+          <div>
+            <p class="status__state" id="status-state">Starting up…</p>
+            <p class="status__detail" id="status-detail">Checking permissions and location</p>
+          </div>
+        </div>
+        <dl class="status__meta">
+          <div><dt>Sky checked</dt><dd id="meta-checked">—</dd></div>
+          <div><dt>In range</dt><dd id="meta-count">—</dd></div>
+          <div><dt>Position</dt><dd id="meta-position">—</dd></div>
+        </dl>
+      </section>
+
+      <!-- Snooze ---------------------------------------------------------- -->
+      <section class="card">
+        <h2>Quick mute</h2>
+        <p class="hint">One tap to stop alerts without losing your setup.</p>
+        <div class="chips" id="snooze-chips">
+          <button type="button" class="chip" data-snooze="30">30 min</button>
+          <button type="button" class="chip" data-snooze="120">2 hours</button>
+          <button type="button" class="chip" data-snooze="480">8 hours</button>
+          <button type="button" class="chip" data-snooze-hour="7">Until 7am</button>
+          <button type="button" class="chip chip--ghost" data-snooze="0">Cancel snooze</button>
+        </div>
+      </section>
+
+      <!-- Overhead now ---------------------------------------------------- -->
+      <section class="card">
+        <div class="card__header">
+          <h2>Overhead &amp; inbound</h2>
+          <button type="button" class="link-button" id="refresh-now">Refresh</button>
+        </div>
+        <ul class="flights" id="flight-list">
+          <li class="flights__empty">Nothing overhead.</li>
+        </ul>
+      </section>
+
+      <!-- Notifications --------------------------------------------------- -->
+      <section class="card">
+        <h2>Notifications</h2>
+        <div class="row">
+          <div>
+            <p class="row__title">Background alerts</p>
+            <p class="hint" id="push-hint">Get notified even when the app is closed.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="push-toggle" />
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+          </label>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip chip--ghost" id="test-notification">Send a test</button>
+        </div>
+      </section>
+
+      <!-- Where ----------------------------------------------------------- -->
+      <section class="card">
+        <h2>Where</h2>
+        <div class="row">
+          <div>
+            <p class="row__title">Only alert inside my zones</p>
+            <p class="hint">Geofence: stay quiet when you are somewhere else.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="geofence-enabled" />
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+          </label>
+        </div>
+
+        <fieldset class="subsection" id="geofence-body">
+          <div class="field">
+            <label for="geofence-mode">Alert when I am</label>
+            <select id="geofence-mode">
+              <option value="inside">inside a zone</option>
+              <option value="outside">outside every zone</option>
+            </select>
+          </div>
+
+          <ul class="zones" id="zone-list"></ul>
+
+          <div class="field field--inline">
+            <label for="zone-radius">New zone radius</label>
+            <input type="range" id="zone-radius" min="100" max="10000" step="100" value="1500" />
+            <output id="zone-radius-out">1.5 km</output>
+          </div>
+          <div class="chips">
+            <button type="button" class="chip" id="add-zone-here">Add zone at my location</button>
+          </div>
+          <p class="hint" id="geofence-status"></p>
+        </fieldset>
+      </section>
+
+      <!-- When ------------------------------------------------------------ -->
+      <section class="card">
+        <h2>When</h2>
+        <div class="row">
+          <div>
+            <p class="row__title">Only alert during set hours</p>
+            <p class="hint" id="schedule-summary">Any time</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="schedule-enabled" />
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+          </label>
+        </div>
+
+        <fieldset class="subsection" id="schedule-body">
+          <div class="days" id="day-picker" role="group" aria-label="Days of the week"></div>
+          <ul class="windows" id="window-list"></ul>
+          <div class="chips">
+            <button type="button" class="chip" id="add-window">Add time range</button>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- Sensitivity ------------------------------------------------------ -->
+      <section class="card">
+        <h2>What counts as overhead</h2>
+        <div class="field field--inline">
+          <label for="detect-radius">Radius</label>
+          <input type="range" id="detect-radius" min="500" max="20000" step="250" />
+          <output id="detect-radius-out"></output>
+        </div>
+        <div class="field field--inline">
+          <label for="detect-altitude">Max altitude</label>
+          <input type="range" id="detect-altitude" min="300" max="13000" step="100" />
+          <output id="detect-altitude-out"></output>
+        </div>
+        <div class="field field--inline">
+          <label for="detect-lookahead">Warn ahead</label>
+          <input type="range" id="detect-lookahead" min="0" max="600" step="15" />
+          <output id="detect-lookahead-out"></output>
+        </div>
+        <div class="field field--inline">
+          <label for="quiet-gap">Min gap between alerts</label>
+          <input type="range" id="quiet-gap" min="0" max="3600" step="30" />
+          <output id="quiet-gap-out"></output>
+        </div>
+        <div class="field field--inline">
+          <label for="quiet-max">Max alerts per hour</label>
+          <input type="range" id="quiet-max" min="1" max="30" step="1" />
+          <output id="quiet-max-out"></output>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p id="provider-line">—</p>
+        <p class="hint">
+          Settings sync to your daplane server so background alerts follow the same rules.
+        </p>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
